@@ -30,7 +30,7 @@
 | `scripts/convert.mjs` | 离线 PLY 验证、LOD 生成、SOG 分块、版本和清单发布 |
 | `scripts/check-data.mjs` | 构建前检查多场景目录及其索引是否存在（不是全量分块校验） |
 | `scripts/build-toy.mjs` | 独立 Toy 构建、外部场景地址注入、体积检查与 ZIP 打包 |
-| `toy-build.config.json` | Toy 的 HTTPS 场景资源目录，无凭据 |
+| `toy-build.config.json` | Toy 的 HTTPS 场景资源目录及可选的 `assetErrorMessage`，无凭据。远程索引或分块加载失败时显示该提示，网络故障也可能触发 |
 | `tests-toy/build.spec.js` / `playwright.toy.config.js` | Toy 产物跨域加载与错误测试，使用本地数据模拟远程响应 |
 | `tests/viewer.spec.js` | 构建产物的浏览器交互、流式加载、错误和完整性验证 |
 | `tests/screen-controls.spec.js` | 屏幕按键、手机双指、触摸取消、重置、横竖屏布局及场景菜单触摸滚动 |

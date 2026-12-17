@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const catalog = JSON.parse(await readFile('dist-toy/scenes.json', 'utf8'));
+const notice = '因维护成本问题，仅在A-SOUL线下演唱会前后两个月开放';
 const selected = catalog.scenes.find(scene => scene.id === catalog.defaultScene);
 const metadata = JSON.parse(await readFile(join('public', selected.url), 'utf8'));
 
@@ -40,16 +41,25 @@ test('Toy subpath loads remote coarse chunks before fine chunks without local sc
   } finally { release(); }
 });
 
-test('missing remote scene index shows a recoverable error', async ({ page }) => {
+test('missing remote scene index shows only the opening notice', async ({ page }) => {
   await page.route(`${catalog.assetBaseUrl}**`, route => route.fulfill({
     status: 404, body: 'Missing scene', headers: { 'access-control-allow-origin': '*' }
   }));
   await page.goto('./');
-  await expect(page.locator('#status')).toHaveClass('error', { timeout: 30000 });
-  await expect(page.locator('#status a')).toHaveText('重新加载');
+  await expect(page.locator('#status')).toHaveText(notice, { timeout: 30000 });
+  await expect(page.locator('#status a')).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/notice.png' });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.screenshot({ path: 'test-results/notice-landscape.png' });
 });
 
-test('missing remote texture shows a chunk error', async ({ page }) => {
+test('unreachable storage shows the opening notice', async ({ page }) => {
+  await page.route(`${catalog.assetBaseUrl}**`, route => route.abort());
+  await page.goto('./');
+  await expect(page.locator('#status')).toHaveText(notice, { timeout: 30000 });
+});
+
+test('missing remote texture shows the opening notice', async ({ page }) => {
   await page.route(`${catalog.assetBaseUrl}**`, async route => {
     const relative = route.request().url().slice(catalog.assetBaseUrl.length);
     await route.fulfill({
@@ -60,5 +70,5 @@ test('missing remote texture shows a chunk error', async ({ page }) => {
     });
   });
   await page.goto('./');
-  await expect(page.locator('#status')).toContainText('场景数据块加载失败', { timeout: 30000 });
+  await expect(page.locator('#status')).toHaveText(notice, { timeout: 30000 });
 });

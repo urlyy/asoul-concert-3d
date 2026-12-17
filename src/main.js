@@ -30,13 +30,14 @@ const landscape = new LandscapeGate(blocked => {
 });
 let fatal = false;
 const base = new URL(import.meta.env.BASE_URL, document.baseURI);
-const fail = message => {
+const fail = (message, notice) => {
   fatal = true;
   controller?.clearInput();
   controlsRoot.hidden = true;
   status.hidden = false;
-  status.className = 'error';
-  status.textContent = message;
+  status.className = notice ? 'notice' : 'error';
+  status.textContent = notice || message;
+  if (notice) return;
   const retry = document.createElement('a');
   retry.href = location.href;
   retry.textContent = '重新加载';
@@ -48,6 +49,8 @@ const json = async path => {
   return response.json();
 };
 
+const openError = '场景打开失败。请确认已经运行转换并完整部署文件，且浏览器支持 WebGL 2 或 WebGPU。';
+let indexNotice;
 try {
   const [catalog, config] = await Promise.all([json('scenes.json'), json('viewer-config.json')]);
   const sceneBase = catalog.assetBaseUrl ? new URL(catalog.assetBaseUrl) : base;
@@ -135,11 +138,13 @@ try {
   app.assets.add(asset);
   app.start();
   status.textContent = '正在读取场景索引…';
+  indexNotice = catalog.assetErrorMessage;
   await new Promise((resolve, reject) => {
     asset.once('load', resolve);
     asset.once('error', reject);
     app.assets.load(asset);
   });
+  indexNotice = undefined;
   const scene = new Entity('Gaussian scene');
   scene.setEulerAngles(...(manifest.rotation ?? [0, 0, 0]));
   scene.addComponent('gsplat', { asset, unified: true });
@@ -216,7 +221,7 @@ try {
   app.assets.on('error', (error, failedAsset) => {
     if (failedAsset?.type === 'gsplat' || failedAsset?.type === 'texture') {
       console.error(error);
-      fail('场景数据块加载失败。请检查网络，或确认已完整上传 scenes 目录。');
+      fail('场景数据块加载失败。请检查网络，或确认已完整上传 scenes 目录。', catalog.assetErrorMessage);
     }
   });
   device.on('devicelost', () => fail('图形设备连接已中断，请重新加载场景。'));
@@ -249,5 +254,5 @@ try {
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 } catch (error) {
   console.error(error);
-  fail('场景打开失败。请确认已经运行转换并完整部署文件，且浏览器支持 WebGL 2 或 WebGPU。');
+  fail(openError, indexNotice);
 }

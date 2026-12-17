@@ -7,6 +7,7 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-
 #status { position: fixed; z-index: 20; inset: 0; display: grid; place-content: center; gap: 12px; padding: 32px; font-size: 14px; text-align: center; background: #101215; color: #ccd1d8; line-height: 1.8; }
 #status[hidden] { display: none; }
 #status.error { background: #101215db; }
+#status.notice { font-size: clamp(16px, 2vw, 22px); color: #f4f6fa; text-wrap: balance; }
 #status a { color: #fff; text-underline-offset: 4px; }
 #landscape-gate { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); background: #101215; text-align: center; }
 #landscape-gate[hidden] { display: none; }

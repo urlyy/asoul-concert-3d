@@ -22,6 +22,7 @@ for (const name of ['viewer-config.json', 'licenses']) {
 }
 const catalog = JSON.parse(await readFile(resolve(root, 'public/scenes.json'), 'utf8'));
 catalog.assetBaseUrl = remote.href;
+catalog.assetErrorMessage = config.assetErrorMessage;
 await writeFile(resolve(output, 'scenes.json'), `${JSON.stringify(catalog, null, 2)}\n`);
 
 async function totalBytes(directory) {
