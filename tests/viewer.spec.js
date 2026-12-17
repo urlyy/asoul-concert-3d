@@ -139,12 +139,12 @@ test('one scene still has a collapsible menu, and configuration can hide it', as
 test('missing manifest and missing chunk show actionable errors', async ({ page }) => {
   await page.route('**/scenes.json', route => route.fulfill({ status: 404, body: 'missing' }));
   await page.goto('./');
-  await expect(page.locator('#status')).toContainText('场景打开失败');
+  await expect(page.locator('#status')).toHaveText('暂时无法打开场景，请稍后再试。重新加载');
   await expect(page.getByRole('link', { name: '重新加载' })).toBeVisible();
   await page.unroute('**/scenes.json');
   await page.route('**/scenes/**/*.webp', route => route.fulfill({ status: 404, body: 'missing' }));
   await page.reload();
-  await expect(page.locator('#status')).toContainText('场景数据块加载失败', { timeout: 30000 });
+  await expect(page.locator('#status')).toHaveText('场景没能完整加载，请检查网络后再试。重新加载', { timeout: 30000 });
 });
 
 test('deployment contains every referenced chunk and no original PLY', async () => {

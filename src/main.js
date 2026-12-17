@@ -49,7 +49,7 @@ const json = async path => {
   return response.json();
 };
 
-const openError = '场景打开失败。请确认已经运行转换并完整部署文件，且浏览器支持 WebGL 2 或 WebGPU。';
+const openError = '暂时无法打开场景，请稍后再试。';
 let indexNotice;
 try {
   const [catalog, config] = await Promise.all([json('scenes.json'), json('viewer-config.json')]);
@@ -221,12 +221,12 @@ try {
   app.assets.on('error', (error, failedAsset) => {
     if (failedAsset?.type === 'gsplat' || failedAsset?.type === 'texture') {
       console.error(error);
-      fail('场景数据块加载失败。请检查网络，或确认已完整上传 scenes 目录。', catalog.assetErrorMessage);
+      fail('场景没能完整加载，请检查网络后再试。', catalog.assetErrorMessage);
     }
   });
-  device.on('devicelost', () => fail('图形设备连接已中断，请重新加载场景。'));
+  device.on('devicelost', () => fail('画面显示中断，请重新加载场景。'));
   const loadingTimer = setTimeout(() => {
-    if (!visible && !fatal) status.textContent = '场景仍在加载，请稍候；若持续无画面，请检查网络和浏览器的硬件加速。';
+    if (!visible && !fatal) status.textContent = '场景还在加载，请稍候。';
   }, 20000);
   // Opt-in diagnostics for verification. No inspector or extra UI in the normal page.
   if (new URLSearchParams(location.search).has('debug')) {
